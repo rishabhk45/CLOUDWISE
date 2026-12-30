@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  --cw-bg: #f8fafc;
+  --cw-surface: #ffffff;
+  --cw-surface-muted: #f1f5f9;
+  --cw-border: #e2e8f0;
+  --cw-text: #0f172a;
+  --cw-text-muted: #475569;
+  --cw-primary: #0f4c81;
+  --cw-primary-hover: #0c3d68;
+  --cw-accent: #0d9488;
+  --cw-danger: #dc2626;
+  --cw-warning: #d97706;
+  --cw-success: #059669;
+}
+
+@theme inline {
+  --color-background: var(--cw-bg);
+  --color-surface: var(--cw-surface);
+  --color-surface-muted: var(--cw-surface-muted);
+  --color-border: var(--cw-border);
+  --color-foreground: var(--cw-text);
+  --color-muted: var(--cw-text-muted);
+  --color-primary: var(--cw-primary);
+  --color-primary-hover: var(--cw-primary-hover);
+  --color-accent: var(--cw-accent);
+  --color-danger: var(--cw-danger);
+  --color-warning: var(--cw-warning);
+  --color-success: var(--cw-success);
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+body {
+  background-color: var(--cw-bg);
+  color: var(--cw-text);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
