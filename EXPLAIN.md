@@ -22,3 +22,21 @@ Ye guide har important file ka simple Hinglish explanation deti hai taaki viva m
 - **`tests/health.test.ts`**: `/health` API ke response shape, fallback behaviour, HTTP 200 aur `no-store` header ko test karta hai.
 
 *(Agle phases ki files yahan append hoti rahengi.)*
+
+## Phase 2: Pure Calculation Engine (`src/lib/calc/`)
+- **`format.ts`**: Rounding (`roundTo`), Indian Rupee formatting (`formatRs`), aur percentage formatting (`formatPct`).
+- **`sizing.ts`**: Core formula implement karta hai — `effectiveCap = capacity * 0.70` aur `instancesNeeded = max(1, ceil(rps / effectiveCap))`.
+- **`ancillary.ts`**: Storage (`Rs 2/GB-month`) aur outbound data transfer (`Rs 5/GB`) alag se calculate karta hai.
+- **`metrics.ts`**: Fixed-peak compute cost, dynamic scaling se saved money, aur over-provisioning waste % ke pure helpers.
+- **`elasticity.ts`**: 24-hour simulation engine with **1-hour scale-up delay**, instant scale-down, har SLA breach hour aur unserved RPS ka record.
+- **`iaas.ts`**: On-demand IaaS (Small/Medium/Large) ka monthly compute + storage + transfer cost.
+- **`reserved.ts`**: Reserved IaaS — 40% discount on all 720 hours, peak-sized so zero SLA breach.
+- **`vm-selector.ts`**: Small, Medium, Large teeno tiers compare karke cheapest VM size pick karta hai.
+- **`paas.ts`**: PaaS monthly cost (`Rs 6/hr`, `150 req/s`, 1 instance at a time scaling).
+- **`saas.ts`**: SaaS cost (`Rs 150/user/month`, unlimited capacity) with separate storage/transfer lines.
+- **`on-premise.ts`**: On-premise server (`Rs 240,000 / 36 months` CapEx + `Rs 3,000/month` OpEx per 400 req/s server).
+- **`estimate.ts`**: Saare 5 models, elasticity summary, tier breakdowns aur recommendation ek unified object mein return karta hai.
+- **`recommend.ts`**: Rule-based advisor — OS control se `IaaS`, data on campus se sirf `private` ya `hybrid`, aur `DECISION_RULES` list jo "How We Decide" page par dikhti hai.
+- **`templates.ts`**: Ready-made 24-hour traffic presets: **College ERP** aur **Food Delivery**.
+- **`index.ts`**: Clean barrel export taaki baaki app ek jagah se imports kar sake.
+- **`tests/calc/*.test.ts`**: Har formula ke hand-worked examples wale Vitest unit tests (viva mein dikhane ke liye best!).
