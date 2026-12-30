@@ -58,3 +58,18 @@ Ye guide har important file ka simple Hinglish explanation deti hai taaki viva m
 - **`src/components/rules/DecisionRulesTable.tsx`**: `/how-we-decide` par har rule clearly dikhata hai.
 - **`src/components/scenario/CopyShareLinkButton.tsx`**: `/scenario/{id}` share link copy button.
 - **`src/app/page.tsx`, `how-we-decide/page.tsx`, `scenario/[id]/page.tsx`, `compare/page.tsx`, `error.tsx`, `not-found.tsx`**: Saare core Next.js App Router pages.
+
+## Phase 4: Security Hardening
+- **`src/lib/validation/zod-schemas.ts`**: Strict Zod validation — exact 24 traffic values, safe integer/float bounds, max name length, valid VM enum.
+- **`src/lib/security/body-limit.ts`**: Request body size cap (`16 KB` / `2 KB`), oversized payload par HTTP `413`.
+- **`src/lib/security/origin.ts`**: CSRF protection — browser ke state-changing requests par `Origin` verification.
+- **`src/lib/security/errors.ts`**: Safe JSON errors bina stack trace ya secret leak ke.
+- **`src/lib/auth/password.ts`**: Node `scrypt` salted password hashing + constant-time `timingSafeEqual`.
+- **`src/lib/auth/session.ts`**: HMAC-SHA256 signed `HttpOnly`, `Secure` (prod), `SameSite=Lax` cookie sessions.
+- **`src/db/rate-limits.ts`**: Neon Postgres backed fixed-window rate limiter (`sql` tagged template, parameterised).
+- **`src/app/api/auth/{login,logout,session}/route.ts`**: Evaluator login, logout, aur session check endpoints.
+- **`src/components/auth/LoginForm.tsx` & `AuthNavButton.tsx` & `src/app/login/page.tsx`**: Clean Sign In / Sign Out UI.
+- **`next.config.ts`**: CSP, HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`.
+- **`scripts/hash-password.mjs`**: Evaluator password hash banane ka local CLI helper.
+- **`scripts/secret-scan.mjs`**: Tracked files mein leaked tokens/passwords/DB URLs scan karne ka automated script.
+- **`tests/security/*.test.ts`**: Bad input, body limit, Origin check, password/session tampering, auth boundary, aur SQL static safety tests.
