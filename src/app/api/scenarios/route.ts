@@ -1,17 +1,19 @@
 import { DatabaseConfigError, isDatabaseConfigured } from "@/db/client";
+import { checkRateLimit, RATE_LIMIT_POLICIES } from "@/db/rate-limits";
 import { createScenario, listScenarioSummaries } from "@/db/scenarios";
+import { getSessionFromRequest } from "@/lib/auth/session";
 import { estimateWorkload } from "@/lib/calc";
-import { validateWorkloadInput } from "@/lib/validation/basic-workload";
+import { readBoundedJson } from "@/lib/security/body-limit";
+import { getClientRateKey, jsonError } from "@/lib/security/errors";
+import { verifyRequestOrigin } from "@/lib/security/origin";
+import { parseWorkloadWithZod } from "@/lib/validation/zod-schemas";
 
 export async function GET(): Promise<Response> {
   if (!isDatabaseConfigured()) {
-    return Response.json(
-      {
-        error:
-          "Scenario storage is unavailable because DATABASE_URL is not configured.",
-        scenarios: [],
-      },
-      { status: 503 },
+    return jsonError(
+      "Scenario storage is unavailable because DATABASE_URL is not configured.",
+      503,
+      { scenarios: [] },
     );
   }
 
@@ -19,30 +21,45 @@ export async function GET(): Promise<Response> {
     const scenarios = await listScenarioSummaries(50);
     return Response.json({ scenarios }, { status: 200 });
   } catch {
-    return Response.json(
-      { error: "Failed to load saved scenarios. Please try again." },
-      { status: 500 },
-    );
+    return jsonError("Failed to load saved scenarios. Please try again.", 500);
   }
 }
 
 export async function POST(request: Request): Promise<Response> {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json(
-      { error: "Invalid JSON request body." },
-      { status: 400 },
+  const originCheck = verifyRequestOrigin(request);
+  if (!originCheck.ok) {
+    return jsonError(originCheck.error, 403);
+  }
+
+  const session = getSessionFromRequest(request);
+  if (!session) {
+    return jsonError(
+      "Sign in as the evaluator account to save scenarios.",
+      401,
     );
   }
 
-  const parsed = validateWorkloadInput(body);
-  if (!parsed.ok) {
-    return Response.json(
-      { error: parsed.error, fieldErrors: parsed.fieldErrors },
-      { status: 400 },
+  const rate = await checkRateLimit(
+    getClientRateKey(request, "saveScenario"),
+    RATE_LIMIT_POLICIES.saveScenario.limit,
+    RATE_LIMIT_POLICIES.saveScenario.windowSeconds,
+  );
+  if (!rate.allowed) {
+    return jsonError(
+      "Too many scenario saves. Please wait a minute and retry.",
+      429,
+      { retryAfterSeconds: rate.resetInSeconds },
     );
+  }
+
+  const bodyResult = await readBoundedJson(request);
+  if (!bodyResult.ok) {
+    return jsonError(bodyResult.error, bodyResult.status);
+  }
+
+  const parsed = parseWorkloadWithZod(bodyResult.data);
+  if (!parsed.ok) {
+    return jsonError(parsed.error, 400, { fieldErrors: parsed.fieldErrors });
   }
 
   try {
@@ -58,14 +75,11 @@ export async function POST(request: Request): Promise<Response> {
     );
   } catch (error) {
     if (error instanceof DatabaseConfigError) {
-      return Response.json(
-        { error: "Saving scenarios requires DATABASE_URL (Neon Postgres)." },
-        { status: 503 },
+      return jsonError(
+        "Saving scenarios requires DATABASE_URL (Neon Postgres).",
+        503,
       );
     }
-    return Response.json(
-      { error: "Could not save scenario right now. Please try again." },
-      { status: 500 },
-    );
+    return jsonError("Could not save scenario right now. Please try again.", 500);
   }
 }
