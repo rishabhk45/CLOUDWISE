@@ -11,3 +11,17 @@ This file records every explicit assumption made where the CloudWise specificati
 6. **Reserved IaaS Discount**: Applied strictly to compute hours (40% off hourly rate, charged for all 720 hours). Storage (`Rs 2/GB-month`) and data transfer out (`Rs 5/GB`) are billed identically across cloud models.
 
 *(More calculation, recommendation, security, and bonus assumptions will be appended in Phases 2–5.)*
+
+## Phase 2: Calculations & Elasticity Simulation
+7. **Initial Warm Instances at Hour 0**: The 24-hour simulation starts with `initialInstances = minInstances (1)`. If hour 0 needs more than 1 instance, hour 0 records an SLA breach and newly launched instances serve traffic starting at hour 1.
+8. **Scale-Down Behaviour**: Only scale-up delay (1 hour) is specified in the PDF. When demand falls below ready instances, CloudWise scales down immediately to `neededInstances` (never below 1).
+9. **SLA Breach Definition**: Any hour `h` where `runningInstances < neededInstances` (equivalently `rps > runningInstances * capacityRps * 0.70`). Unserved RPS is `max(0, rps - runningInstances * capacityRps * 0.70)`.
+10. **Over-Provisioning Waste %**: Defined as `((fixedPeakInstanceHours - totalNeededInstanceHours) / fixedPeakInstanceHours) * 100`, measuring how much capacity fixed-peak provisioning wastes compared to true demand.
+11. **VM Tier Auto-Selection**: When the user does not force a VM size, CloudWise evaluates Small, Medium, and Large and picks the lowest total monthly cost for On-Demand IaaS and separately for Reserved IaaS.
+12. **Reserved IaaS Sizing**: Reserved instances are sized to peak demand (`calculatePeakInstances`) for all 720 hours with a 40% discount so there are zero SLA breaches.
+13. **On-Premise Ancillary Costs**: Storage (`Rs 2/GB-month`) and outbound data transfer (`Rs 5/GB`) are included identically on On-Premise so all 5 options remain apples-to-apples comparable.
+14. **Recommendation Thresholds**:
+    - `OS control = true` → always `IaaS`.
+    - `dataOnCampus = true` → strictly `private` (peak ≤ 280 req/s and waste < 35%) or `hybrid` (bursty/high-peak).
+    - `SaaS` chosen when off-campus, no OS control, and total cost is within 15% of both PaaS and IaaS.
+    - `community` chosen when off-campus, ≥ 50 users, and workload name indicates shared institutional use (`college`, `campus`, `university`, `consortium`, `community`).
