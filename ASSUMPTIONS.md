@@ -25,3 +25,8 @@ This file records every explicit assumption made where the CloudWise specificati
     - `dataOnCampus = true` → strictly `private` (peak ≤ 280 req/s and waste < 35%) or `hybrid` (bursty/high-peak).
     - `SaaS` chosen when off-campus, no OS control, and total cost is within 15% of both PaaS and IaaS.
     - `community` chosen when off-campus, ≥ 50 users, and workload name indicates shared institutional use (`college`, `campus`, `university`, `consortium`, `community`).
+
+## Phase 3: Must-Have UI, Database & APIs
+15. **Unguessable Scenario IDs**: Generated with `crypto.randomBytes(16).toString("base64url")` (128-bit CSPRNG token) instead of auto-increment integers so shared `/scenario/{id}` links cannot be guessed.
+16. **Graceful Database Degradation**: When `DATABASE_URL` is absent (for example before Neon is attached), `POST /api/estimate` and the interactive Estimator continue to work completely, while scenario saving/loading returns clear HTTP 503 messages instead of crashing.
+17. **Side-by-Side Comparison Limit**: `/compare` fetches the 50 most recent scenarios from Neon Postgres for quick dropdown selection.
