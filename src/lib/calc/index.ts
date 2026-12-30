@@ -30,3 +30,5 @@ export {
   recommendArchitecture,
 } from "@/lib/calc/recommend";
 export { WORKLOAD_TEMPLATES } from "@/lib/calc/templates";
+export { calculateOnPremiseBreakeven } from "@/lib/calc/breakeven";
+export { findCheapestHybridMix } from "@/lib/calc/hybrid-mix";
