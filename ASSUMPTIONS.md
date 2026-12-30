@@ -30,3 +30,9 @@ This file records every explicit assumption made where the CloudWise specificati
 15. **Unguessable Scenario IDs**: Generated with `crypto.randomBytes(16).toString("base64url")` (128-bit CSPRNG token) instead of auto-increment integers so shared `/scenario/{id}` links cannot be guessed.
 16. **Graceful Database Degradation**: When `DATABASE_URL` is absent (for example before Neon is attached), `POST /api/estimate` and the interactive Estimator continue to work completely, while scenario saving/loading returns clear HTTP 503 messages instead of crashing.
 17. **Side-by-Side Comparison Limit**: `/compare` fetches the 50 most recent scenarios from Neon Postgres for quick dropdown selection.
+
+## Phase 4: Security Hardening
+18. **Generous Rate Limits**: Database-backed fixed-window limits in Neon Postgres (`rate_limits` table) — `120 req/min` for `POST /api/estimate`, `60 req/min` for `POST /api/scenarios`, and `30 req/min` for `POST /api/auth/login` — generous for automated evaluators while preventing flooding.
+19. **Password Hashing**: Evaluator password is never stored in code or env in plaintext. It uses Node's built-in `crypto.scryptSync` with a 16-byte random salt (`salt:hash`) and constant-time `timingSafeEqual` verification.
+20. **Origin Checks**: Browser state-changing requests (`Origin` header present) must match the request host, `x-forwarded-host`, or `APP_ORIGIN`. Non-browser API callers (e.g. evaluator `curl` tests against `POST /api/estimate` with no `Origin`) remain usable.
+21. **Request Size Limit**: All JSON endpoints enforce a strict byte limit (`16,384` bytes for workload APIs, `2,048` bytes for login) returning HTTP `413`.
