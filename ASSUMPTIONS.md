@@ -36,3 +36,8 @@ This file records every explicit assumption made where the CloudWise specificati
 19. **Password Hashing**: Evaluator password is never stored in code or env in plaintext. It uses Node's built-in `crypto.scryptSync` with a 16-byte random salt (`salt:hash`) and constant-time `timingSafeEqual` verification.
 20. **Origin Checks**: Browser state-changing requests (`Origin` header present) must match the request host, `x-forwarded-host`, or `APP_ORIGIN`. Non-browser API callers (e.g. evaluator `curl` tests against `POST /api/estimate` with no `Origin`) remain usable.
 21. **Request Size Limit**: All JSON endpoints enforce a strict byte limit (`16,384` bytes for workload APIs, `2,048` bytes for login) returning HTTP `413`.
+
+## Phase 5: Bonus Analytics & Export
+22. **Break-Even Horizon**: Cumulative cash flow chart runs for 48 months (4 years), assuming constant monthly workload and zero hardware refresh cost inside that window.
+23. **Hybrid Reserved + On-Demand Search**: Evaluates every integer reserved count from `0` to `peakInstances` on Small, Medium, and Large VMs using the simulated 24-hour running instance curve.
+24. **Client-Side PDF Export**: Uses `jsPDF` directly in the browser so PDF downloads work cleanly on Vercel Hobby free tier with zero server memory overhead.
