@@ -40,3 +40,21 @@ Ye guide har important file ka simple Hinglish explanation deti hai taaki viva m
 - **`templates.ts`**: Ready-made 24-hour traffic presets: **College ERP** aur **Food Delivery**.
 - **`index.ts`**: Clean barrel export taaki baaki app ek jagah se imports kar sake.
 - **`tests/calc/*.test.ts`**: Har formula ke hand-worked examples wale Vitest unit tests (viva mein dikhane ke liye best!).
+
+## Phase 3: Must-Have Features (UI, DB & APIs)
+- **`src/db/schema.sql`**: Neon Postgres schema — `scenarios` table (with CHECK constraints + JSONB) aur `rate_limits` table.
+- **`src/db/client.ts`**: Neon serverless SQL client helper (`getSql()`), secret URL kabhi log nahi karta.
+- **`src/db/scenarios.ts`**: Parameterised SQL repository (`createScenario`, `getScenarioById`, `listScenarioSummaries`).
+- **`src/lib/scenarios/id.ts`**: CSPRNG se 128-bit unguessable shareable scenario IDs generate aur validate karta hai.
+- **`src/lib/validation/basic-workload.ts`**: Input validation helper (Phase 4 mein Zod se upgrade hoga).
+- **`src/app/api/estimate/route.ts`**: Public `POST /api/estimate` endpoint — workload JSON in, full breakdown JSON out.
+- **`src/app/api/scenarios/route.ts`**: `GET` scenario summaries aur `POST` save to Neon (Phase 4 mein auth-protected).
+- **`src/app/api/scenarios/[id]/route.ts`**: Public `GET` single scenario by ID.
+- **`src/components/ui/*`**: Reusable `Card`, `Badge`, `LoadingBanner`, `ErrorBanner`.
+- **`src/components/workload/*`**: `TemplateSelector` (College ERP / Food Delivery), `TrafficGrid` (24-hr editable inputs), aur `WorkloadForm`.
+- **`src/components/results/*`**: `CostSummaryCards`, `RecommendationCard`, `CostComparisonTable`, `ElasticityChart` (Recharts), `SlaBreachList`, `SaveScenarioButton`, aur `EstimateResultsView`.
+- **`src/components/estimator/EstimatorWorkspace.tsx`**: Client wrapper jo form submit ko `/api/estimate` se connect karta hai.
+- **`src/components/compare/*`**: Do saved scenarios ka side-by-side comparison picker & table.
+- **`src/components/rules/DecisionRulesTable.tsx`**: `/how-we-decide` par har rule clearly dikhata hai.
+- **`src/components/scenario/CopyShareLinkButton.tsx`**: `/scenario/{id}` share link copy button.
+- **`src/app/page.tsx`, `how-we-decide/page.tsx`, `scenario/[id]/page.tsx`, `compare/page.tsx`, `error.tsx`, `not-found.tsx`**: Saare core Next.js App Router pages.
