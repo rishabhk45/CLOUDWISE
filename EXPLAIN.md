@@ -79,3 +79,11 @@ Ye guide har important file ka simple Hinglish explanation deti hai taaki viva m
 - **`src/lib/calc/hybrid-mix.ts`**: Small/Medium/Large aur `0..peak` reserved counts check karke automatically cheapest Reserved + On-Demand mix find karta hai.
 - **`src/lib/export/scenario-pdf.ts`**: Browser-side `jsPDF` generator jo complete scenario report `.pdf` file ke form mein download karta hai.
 - **`src/components/bonus/BreakevenChart.tsx`, `HybridMixCard.tsx`, `ExportPdfButton.tsx`**: Bonus visualizations aur PDF export button jo `EstimateResultsView` mein integrated hain.
+
+## Phase 6: Documentation & Deliverables
+- **`README.md`**: Exact 8-section order required by the Cloud Hackathon PDF (Overview with ≤15-word summary, Parameters, Architecture, Proof of Zero Cost, Scaling to 800 Users, Setup & API, Links, Declaration).
+- **`docs/architecture.png`**: Visual architecture diagram showing Browser → Vercel Hobby → Neon Postgres free-tier flow.
+- **`docs/demo-video-script.md`**: 2–3 minute viva/demo recording script with timestamps.
+- **`docs/deploy-and-verify.md`**: Step-by-step free-tier deployment guide for Neon Postgres + Vercel Hobby.
+- **`ASSUMPTIONS.md`**: Complete numbered log of all 24 assumptions.
+- **`EXPLAIN.md`**: Simple Hinglish explanation of every file for viva preparation.
