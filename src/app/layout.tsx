@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { APP_CONFIG } from "@/config/cloudwise";
+import { AuthNavButton } from "@/components/auth/AuthNavButton";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -30,7 +31,7 @@ export default function RootLayout({
             </Link>
             <nav
               aria-label="Primary"
-              className="flex items-center gap-3 text-sm font-medium text-muted sm:gap-5"
+              className="flex flex-wrap items-center gap-3 text-sm font-medium text-muted sm:gap-4"
             >
               <Link href="/" className="transition hover:text-primary">
                 Estimator
@@ -47,6 +48,7 @@ export default function RootLayout({
               <Link href="/health" className="transition hover:text-primary">
                 Health
               </Link>
+              <AuthNavButton />
             </nav>
           </div>
         </header>
