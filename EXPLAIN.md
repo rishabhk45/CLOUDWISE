@@ -73,3 +73,9 @@ Ye guide har important file ka simple Hinglish explanation deti hai taaki viva m
 - **`scripts/hash-password.mjs`**: Evaluator password hash banane ka local CLI helper.
 - **`scripts/secret-scan.mjs`**: Tracked files mein leaked tokens/passwords/DB URLs scan karne ka automated script.
 - **`tests/security/*.test.ts`**: Bad input, body limit, Origin check, password/session tampering, auth boundary, aur SQL static safety tests.
+
+## Phase 5: Bonus Features
+- **`src/lib/calc/breakeven.ts`**: Month 1 se 48 tak On-Premise cumulative CapEx+OpEx vs cloud monthly cost compare karke exact break-even month nikalta hai.
+- **`src/lib/calc/hybrid-mix.ts`**: Small/Medium/Large aur `0..peak` reserved counts check karke automatically cheapest Reserved + On-Demand mix find karta hai.
+- **`src/lib/export/scenario-pdf.ts`**: Browser-side `jsPDF` generator jo complete scenario report `.pdf` file ke form mein download karta hai.
+- **`src/components/bonus/BreakevenChart.tsx`, `HybridMixCard.tsx`, `ExportPdfButton.tsx`**: Bonus visualizations aur PDF export button jo `EstimateResultsView` mein integrated hain.
