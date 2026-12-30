@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { BookmarkPlus, Check, ExternalLink } from "lucide-react";
+import { BookmarkPlus, Check, ExternalLink, LogIn } from "lucide-react";
 import type { WorkloadInput } from "@/types/cloudwise";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
 
@@ -13,11 +13,13 @@ interface SaveScenarioButtonProps {
 export function SaveScenarioButton({ workload }: SaveScenarioButtonProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsLogin, setNeedsLogin] = useState(false);
   const [savedUrl, setSavedUrl] = useState<string | null>(null);
 
   async function handleSave() {
     setSaving(true);
     setError(null);
+    setNeedsLogin(false);
     setSavedUrl(null);
     try {
       const response = await fetch("/api/scenarios", {
@@ -29,6 +31,11 @@ export function SaveScenarioButton({ workload }: SaveScenarioButtonProps) {
         url?: string;
         error?: string;
       };
+      if (response.status === 401) {
+        setNeedsLogin(true);
+        setError(json.error || "Sign in required to save scenarios.");
+        return;
+      }
       if (!response.ok || !json.url) {
         setError(json.error || "Unable to save scenario right now.");
         return;
@@ -62,6 +69,16 @@ export function SaveScenarioButton({ workload }: SaveScenarioButtonProps) {
             <Check className="h-4 w-4" />
             Saved! Open {savedUrl}
             <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
+        )}
+
+        {needsLogin && (
+          <Link
+            href="/login"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-medium text-white transition hover:bg-primary-hover"
+          >
+            <LogIn className="h-4 w-4" />
+            Sign In
           </Link>
         )}
       </div>
